@@ -1,0 +1,47 @@
+stages: [test, build]
+
+default:
+  image: node:22-bookworm
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm]
+  before_script:
+    - node --version
+    - npm ci --cache .npm --prefer-offline
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+
+typecheck:
+  stage: test
+  script:
+    - npm run typecheck
+
+unit-test:
+  stage: test
+  script:
+    - npm test
+
+backend-test:
+  stage: test
+  services:
+    - name: mysql:8.4
+      alias: mysql
+  variables:
+    MYSQL_HOST: mysql
+    MYSQL_PORT: "3306"
+    MYSQL_ROOT_PASSWORD: emailagent-test-root
+  script:
+    - apt-get update -qq && apt-get install -y -qq default-mysql-client > /dev/null
+    - until mysqladmin ping -h mysql -u root -p"$MYSQL_ROOT_PASSWORD" --silent; do sleep 2; done
+    - npm run test:backend
+
+build:
+  stage: build
+  script:
+    - npm run build
+  artifacts:
+    paths: [out]
+    expire_in: 7 days

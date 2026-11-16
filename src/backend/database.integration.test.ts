@@ -39,7 +39,7 @@ describe.skipIf(process.env.EMAILAGENT_MYSQL_TEST !== '1')('MySQL backend integr
   const databaseName = `emailagent_test_${randomBytes(6).toString('hex')}`
   const clients: BackendClient[] = []
   const directories: string[] = []
-  const mysql = { host: '127.0.0.1', user: 'root', password: process.env.MYSQL_ROOT_PASSWORD, port: Number(process.env.MYSQL_PORT || 3306) }
+  const mysql = { host: process.env.MYSQL_HOST || '127.0.0.1', user: 'root', password: process.env.MYSQL_ROOT_PASSWORD, port: Number(process.env.MYSQL_PORT || 3306) }
   const ai = { baseUrl: 'https://example.com/v1', apiKey: 'secret-ai-key', model: 'test-model', dailyTime: '09:00', autoDaily: false }
   const account = { provider: 'qq', address: 'student@qq.com', authorizationCode: 'mail-secret-code' }
 
